@@ -1,0 +1,46 @@
+name: Weekly Ambon observed rain
+
+on:
+  schedule:
+    - cron: "0 15 * * 1"     # every Monday ~10-11 am New York time
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many past days to pull"
+        default: "14"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  observed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull observed precipitation
+        env:
+          DAYS: ${{ inputs.days || '14' }}
+        run: python collect_observed.py
+
+      - name: Save results to the repository
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Data
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "Observed pull $(date -u +'%Y-%m-%d %H:%M')Z"
+            git pull --rebase
+            git push
+          fi
