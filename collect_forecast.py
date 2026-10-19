@@ -5,12 +5,12 @@ Ambon, Indonesia. Python port of ambon_forecast_log.m, run by GitHub Actions.
 Source: Open-Meteo Forecast API (https://open-meteo.com), "best match" blend.
 
 Each successful capture APPENDS to (same columns as the MATLAB version):
-  data/ambon_forecast_all.csv   - all 48 forecast hours from this run
-  data/ambon_forecast_day1.csv  - lead hours  1-24
-  data/ambon_forecast_day2.csv  - lead hours 25-48
+  Data/ambon_forecast_all.csv   - all 48 forecast hours from this run
+  Data/ambon_forecast_day1.csv  - lead hours  1-24
+  Data/ambon_forecast_day2.csv  - lead hours 25-48
 and saves:
-  data/raw_json/forecast_<UTC stamp>.json - untouched API response
-  data/run_log.txt                         - one line per run / skip / failure
+  Data/raw_json/forecast_<UTC stamp>.json - untouched API response
+  Data/run_log.txt                         - one line per run / skip / failure
 
 TIME CONVENTION: hourly values are labelled by the END of the hour
 (ValidEndWIT = 14:00 means 13:00-14:00 Ambon time, WIT = UTC+9).
@@ -130,7 +130,7 @@ def main():
     run_utc = datetime.now(timezone.utc)
     run_et = run_utc.astimezone(MY_TZ)
     in_window = WIN_START <= run_et.time() <= WIN_END
-    out_dir = ROOT / ("test_runs" if mode == "test" else "data")
+    out_dir = ROOT / ("test_runs" if mode == "test" else "Data")
 
     if mode == "scheduled":
         if not in_window:

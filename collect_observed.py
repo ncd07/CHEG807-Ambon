@@ -3,8 +3,8 @@ CHEG 807 Part A - pull what actually happened (hourly precipitation) in Ambon
 over the past N completed days. Python port of ambon_observed.m.
 
 Saves:
-  data/observed_snapshots/ambon_observed_<pull stamp>.csv - this pull, untouched
-  data/ambon_observed_all.csv - merged master; newest pull wins per hour
+  Data/observed_snapshots/ambon_observed_<pull stamp>.csv - this pull, untouched
+  Data/ambon_observed_all.csv - merged master; newest pull wins per hour
 
 Rain = 1 if Precip_mm >= 0.1 mm in that hour. ValidEndWIT = END of the hour.
 Env var DAYS sets N (default 14).
@@ -23,7 +23,7 @@ SITE_TZ = ZoneInfo("Asia/Jayapura")
 RAIN_THR = 0.1
 FMT = "%Y-%m-%d %H:%M"
 COLS = ["ValidEndWIT", "Precip_mm", "Rain", "PulledUTC"]
-OUT = Path(__file__).resolve().parent / "data"
+OUT = Path(__file__).resolve().parent / "Data"
 
 
 def main():
