@@ -1,0 +1,54 @@
+name: Daily Ambon forecast
+
+on:
+  schedule:
+    # GitHub cron is in UTC. Covers 7:35, 7:50, 8:05, 8:20 am New York time
+    # both before Nov 1 (EDT) and after (EST). The script checks the window
+    # and stops after the first successful capture of the day.
+    - cron: "35,50 11 * * *"
+    - cron: "5,20,35,50 12 * * *"
+    - cron: "5,20 13 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = try it without touching the real data; capture = emergency real capture now"
+        type: choice
+        options: [test, capture]
+        default: test
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Capture forecast
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+        run: python collect_forecast.py
+
+      - name: Save results to the repository
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Data test_runs 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "Forecast capture $(date -u +'%Y-%m-%d %H:%M')Z"
+            git pull --rebase
+            git push
+          fi
